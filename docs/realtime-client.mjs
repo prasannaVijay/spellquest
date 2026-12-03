@@ -11,3 +11,24 @@ export async function exchangeSDP(sdp,secret,fetcher=fetch) {
   if(!answer.startsWith('v=0'))throw new Error('Invalid Realtime SDP response.');
   return answer;
 }
+
+// A secure static page and a local server can both accept ephemeral tokens.
+export async function loadVoiceConfig({localHost, secureContext, fetcher=fetch}) {
+  let localConfigured=false, childVoiceAllowed=false;
+  if(localHost){
+    try{
+      const response=await fetcher('/api/config',{cache:'no-store'});
+      if(response.ok){const data=await response.json();localConfigured=data.configured===true;childVoiceAllowed=localConfigured&&data.childVoiceAllowed===true;}
+    }catch{/* A static localhost preview can still use a temporary token. */}
+  }
+  return {directVoice:secureContext===true, localConfigured, childVoiceAllowed, configured:secureContext===true||localConfigured};
+}
+export function selectVoiceTransport({mode, token, config}) {
+  if(mode==='adult'){
+    if(String(token||'').trim()){if(!config.directVoice)throw Error('Temporary tokens require a secure browser context.');return {kind:'direct',secret:validateClientSecret(token)};}
+    if(config.localConfigured)return {kind:'local'};
+    throw Error('Paste a temporary ek_ token from npm run token first.');
+  }
+  if(mode==='child'&&config.localConfigured&&config.childVoiceAllowed)return {kind:'local'};
+  throw Error('AI voice mode is not available.');
+}
