@@ -12,7 +12,16 @@ Open http://localhost:3000 on the same computer. No dependencies, build step, or
 
 ## GitHub Pages (static parent-judge game)
 
-Push this repository to GitHub, then set Settings > Pages > Build and deployment to Deploy from a branch, `main`, `/docs`. The page works without Node.js or an API key. The AI microphone is disabled on static hosting. Do not publish a real `.env` file. GitHub Pages is normally public even for a private source repository; the word bank and practice hints are visible to visitors. Progress is stored locally in each browser. A hosted Realtime backend is not included: the Node server remains localhost-only on purpose. A future hosted version needs authenticated access, HTTPS, origin checks, usage limits and child-data safeguards before enabling voice.
+Push this repository to GitHub, then set Settings > Pages > Build and deployment to Deploy from a branch, `main`, `/docs`. The page works without Node.js or an API key. The static site supports the adult-only voice lab using temporary client tokens. Never publish a real `.env` file or a permanent API key. Progress is stored locally in each browser. No hosted backend is required.
+
+## GitHub Pages adult voice lab
+
+1. Clone this repository on a computer with Node.js 22+ (`git clone https://github.com/prasannaVijay/spellquest.git`), or download and extract the source. Open a terminal in the project directory.
+2. Run `npm run token`. Type `ADULT` to confirm, then enter your OpenAI API key at the hidden terminal prompt (or use an existing `OPENAI_API_KEY` environment variable). The script does not write it to a file. API billing must be enabled.
+3. Copy the generated `ek_` token into the temporary token field after selecting **AI voice lab (adult testing only)** and starting a game at https://prasannavijay.github.io/spellquest/.
+4. Tap Connect AI microphone, grant microphone access, then Start speaking and Finish speaking. Confirm the captured letters before grading. The browser clears the token field on connection and does not persist it. Generate a fresh token to reconnect.
+
+Tokens expire for new connections after 10 minutes; an established session may continue beyond token expiry. The UI disconnects after 15 minutes, but this is a client-side convenience, not a provider-enforced quota. The temporary token can be reused until expiry; treat it as a secret and clear clipboard/terminal output when done. Do not paste permanent keys into the website or chat. The browser sends SDP and audio directly to OpenAI, and the parent pays for API use. This public prototype is adult-testing only; child microphone mode is disabled on GitHub Pages. Do not use it to process children's voices without approved ZDR and appropriate safeguards. Live speech testing requires a real API account and remains unverified.
 
 ## Adult-only Realtime test
 
